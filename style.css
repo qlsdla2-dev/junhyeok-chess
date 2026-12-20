@@ -1,0 +1,50 @@
+:root{color-scheme:light;--bg:#f5f6ff;--ink:#293b4d;--mut:#546b7a;--mint:#d8f1e6;--purple:#e9e0ff;--line:#cbdedb;--acc:#28766b;--panel:#fffefa}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:radial-gradient(ellipse at 5% 0%,#d8f2e9,transparent 42%),radial-gradient(ellipse at 95% 0%,#e6dfff,transparent 40%),var(--bg);min-height:100vh}
+main{max-width:760px;margin:auto;padding:20px 14px 30px}
+.brand,.row{display:flex;align-items:center;gap:12px}.brand img{width:58px;height:58px;border-radius:16px;box-shadow:0 4px 0 #aca9d6}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,5vw,35px);letter-spacing:-.05em;line-height:1.2}.brand p,.muted,footer{color:var(--mut)}.brand p{font-size:15px}
+button,select{font:inherit;color:var(--ink);border:1.5px solid var(--line);background:var(--panel);border-radius:13px;min-height:44px;padding:8px 13px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #5a83c8;outline-offset:2px}
+.primary,.selected{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 3px 0 #1d5b52}
+nav,.choices,.numbers,.toolbar{display:flex;gap:7px;flex-wrap:wrap}nav{margin:18px 0;background:#e4f2ec;padding:5px;border-radius:16px}nav button{flex:1;background:transparent;border-color:transparent}
+.hero{margin:20px 0;border:2px solid #c4d9da;border-radius:24px;overflow:hidden;text-align:center;background:#e4f5ed;box-shadow:0 5px 0 #c0ded1;padding-bottom:14px}
+.hero-pieces{display:flex;justify-content:center;align-items:center;gap:clamp(0px,2vw,14px);padding:20px 4px;background:repeating-conic-gradient(#b5dfd2 0% 25%,#e9f7df 0% 50%) 50%/80px 80px;margin-bottom:10px}
+.hero-pieces svg{width:min(14%,90px);filter:drop-shadow(0 4px 3px #39554842)}
+.hero b,.hero span{display:block}.hero b{font-size:23px;color:#245d50}
+.cards{display:grid;gap:13px}.card{display:flex;align-items:center;text-align:left;gap:16px;padding:16px;min-height:94px;border-radius:20px;border-width:2px}
+.card i{font-style:normal;font-size:34px;width:58px;height:58px;border-radius:15px;display:grid;place-items:center;background:#ffffff80}
+.card b,.card small{display:block}.card b{font-size:25px;letter-spacing:-.04em}.card small{font-size:15px;font-weight:500}
+.purple{background:var(--purple);border-color:#d2c4f0;color:#493979;box-shadow:0 4px 0 #d2c4f0}
+.mint{background:var(--mint);border-color:#b3ddcb;color:#245d50;box-shadow:0 4px 0 #b3ddcb}
+.peach{background:#fff0dd;border-color:#e8cea6;margin-top:15px;color:#6d4a25}
+section{margin-top:18px}h2{font-size:25px;letter-spacing:-.04em;margin-bottom:10px}h3{font-size:18px}
+.panel{background:var(--panel);border:1.5px solid var(--line);border-radius:18px;padding:15px;margin:10px 0}.panel h3{margin-bottom:9px}.panel p{margin:7px 0}.wide{width:100%;margin-top:10px}
+.row{justify-content:space-between}.round{border-radius:50%;width:44px;padding:0;background:#dcefff}select{width:100%}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));aspect-ratio:1;width:100%;border:5px solid #b88954;border-radius:13px;overflow:hidden;box-shadow:0 5px 0 #a97946,0 10px 18px #856b4833;touch-action:manipulation}
+.square{position:relative;min-height:0;border:0;border-radius:0;padding:0;display:grid;place-items:center;aspect-ratio:1;box-shadow:none}
+.square.light{background:#f4dba9}.square.dark{background:#8cb8a2}
+.square svg{width:88%;height:88%;filter:drop-shadow(0 2px 1px #273c3840);pointer-events:none}
+.square.last{box-shadow:inset 0 0 0 3px #efb849}.square.chosen{box-shadow:inset 0 0 0 4px #446fbc}
+.square.check{background:#f29b8c}.square.legal::after{content:"";width:25%;height:25%;border-radius:50%;background:#306e65a8;position:absolute;pointer-events:none}
+.square.capture::after{width:86%;height:86%;background:transparent;border:3px solid #297765}
+.coord{position:absolute;bottom:1px;left:3px;font-size:clamp(8px,1.8vw,12px);font-weight:800;opacity:.8;pointer-events:none}
+.player{padding:7px 12px;border:1.5px solid #c5ddec;border-radius:13px;background:#e4f1ff;margin:6px 0;font-weight:700;display:flex;justify-content:space-between}
+.bottom{background:#ddf3e7;border-color:#b5dfcb}.player.active{border-color:#387b6e;box-shadow:inset 0 0 0 1px #387b6e}
+#gameStatus{font-weight:700;margin-top:9px}#time,#menuTime{color:var(--mut);font-variant-numeric:tabular-nums}
+.toolbar{margin-bottom:10px}.toolbar button{font-size:14px;padding:6px 9px}
+dialog{width:min(92vw,480px);max-height:86vh;overflow:auto;background:var(--panel);color:var(--ink);border:2px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 12px 35px #293b4d33}
+dialog::backdrop{background:#253c5266}.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}dialog p{margin:8px 0}.bot-row,.save-row{border-top:1px solid var(--line);padding:9px 0}
+main.full{position:fixed;inset:0;z-index:1000;background:var(--bg);max-width:none;width:100%;height:100%;overflow:auto;padding:44px 10px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+main.full .brand,main.full nav,main.full footer,main.full #gameBar,main.full #gameStatus,main.full #time,main.full #moves{display:none}
+main.full #game{margin:0;width:min(calc(100vw - 20px),calc(100dvh - 145px))}
+.float{position:fixed;top:6px;right:9px;background:#fff0dd;z-index:1}
+.numbers{margin:10px 0}.numbers button{position:relative;min-width:43px;padding:6px}.numbers [data-result]::after{content:attr(data-result);position:absolute;top:-5px;right:-5px;border-radius:50%;font-size:12px;width:18px;height:18px;line-height:18px;background:#27734e;color:white}.numbers [data-result="X"]::after{background:#ad513f}
+.lesson .board{max-width:380px;margin:12px auto}.lesson .row{margin-top:10px}.lesson #feedback{color:#286b58;font-weight:700;min-height:24px}
+footer{font-size:12px;margin-top:26px}.legend{font-size:14px;color:var(--mut)}
+@media(max-width:420px){main{padding:13px 10px 25px}.brand img{width:46px;height:46px}.card{padding:11px;gap:10px}.card i{width:48px;height:48px}.toolbar button{font-size:13px}.board{border-width:3px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+#feedback{padding:5px 8px;border-radius:10px}
+#feedback:empty{padding:0}
+#feedback.good{background:#d8f1e6;color:#245b45}
+#feedback.bad{background:#ffe7d3;color:#81442c}
