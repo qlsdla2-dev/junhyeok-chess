@@ -1,52 +1,41 @@
 import {Chess} from './chess-lib.js';
-const values={p:100,n:325,b:340,r:510,q:930,k:0};
-function evaluate(c,side){
- if(c.isCheckmate())return c.turn()===side?-1000000:1000000;
- if(c.isDraw())return 0;
- let score=0;
- const endgame=c.board().flat().filter(p=>p&&p.type!=='k'&&p.type!=='p').length<=4;
- for(const row of c.board())for(const p of row){if(!p)continue;
-  const f=p.square.charCodeAt(0)-97,r=+p.square[1]-1,forward=p.color==='w'?r:7-r;
-  const center=3.5-(Math.abs(f-3.5)+Math.abs(r-3.5))/2;
-  let v=values[p.type];
-  if(p.type==='p')v+=forward*(endgame?12:8)+center*5;
-  if(p.type==='n')v+=center*(endgame?6:13);
-  if(p.type==='b')v+=center*8;
-  if(p.type==='q'&&forward>1)v-=forward*3;
-  const king=p.type==='k'?(endgame?center*14:-center*8):0;
-  score+=(p.color===side?1:-1)*(v+king);
+self.onmessage=e=>{
+ const input=e.data;let engine=null,fallback=null,finished=false;
+ const level=Math.max(1,Math.min(20,+input.level||9));
+ function end(){if(finished)return;finished=true;clearTimeout(timer);if(engine)engine.terminate();if(fallback)fallback.terminate()}
+ function useFallback(){
+  if(finished||fallback)return;
+  if(engine){engine.terminate();engine=null}
+  try{fallback=new Worker('./ai-fallback.js',{type:'module'});fallback.onmessage=x=>{if(x.data.done){self.postMessage(x.data);end()}else self.postMessage(x.data)};fallback.onerror=()=>{self.postMessage({done:true,error:true});end()};fallback.postMessage(input)}
+  catch{self.postMessage({done:true,error:true});end()}
  }
- const mobility=c.moves().length;
- return score+(c.turn()===side?mobility:-mobility)*1.6;
-}
-function priority(m){return (m.captured?values[m.captured]*10-values[m.piece]:0)+(m.promotion?1200:0)+(m.san.includes('+')?65:0)+(m.san.includes('#')?1000000:0)}
-function ordered(c){return c.moves({verbose:true}).sort((a,b)=>priority(b)-priority(a))}
-function search(c,side,depth,alpha,beta,width,ply=0){
- if(c.isCheckmate())return c.turn()===side?-1000000+ply:1000000-ply;
- if(c.isDraw())return 0;
- if(depth<=0)return evaluate(c,side);
- const moves=ordered(c).slice(0,width);let best=c.turn()===side?-Infinity:Infinity;
- for(const m of moves){c.move(m);const v=search(c,side,depth-1,alpha,beta,width,ply+1);c.undo();
-  if(c.turn()===side){best=Math.max(best,v);alpha=Math.max(alpha,best)}else{best=Math.min(best,v);beta=Math.min(beta,best)}
-  if(beta<=alpha)break}
- return best;
-}
-self.onmessage=e=>{const {pgn,level}=e.data,c=new Chess();try{
- if(pgn)c.loadPgn(pgn);const moves=ordered(c);if(!moves.length){self.postMessage({done:true,move:null});return}
- const lv=Math.max(1,Math.min(20,+level||1));
- if(lv<=2){const pool=moves.filter(m=>!m.captured||values[m.captured]<=values[m.piece]);const set=pool.length?pool:moves;
-  const m=set[Math.floor(Math.random()*Math.min(set.length,lv===1?6:3))];self.postMessage({done:true,move:{from:m.from,to:m.to,promotion:m.promotion||'q'}});return}
- const depth=lv<=5?1:lv<=9?2:lv<=14?3:4;
- const width=lv<=5?8:lv<=9?12:lv<=14?18:24;
- const noise=lv<=5?55:lv<=9?18:lv<=14?4:0;
- let best=-Infinity,chosen=moves[0],nodes=0;const end=Date.now()+(lv>=15?2400:lv>=10?1900:1200);
- for(const m of moves){
-  c.move(m);const score=search(c,c.turn()==='w'?'b':'w',depth-1,-Infinity,Infinity,width,1);c.undo();nodes++;
-  const jitter=noise?Math.random()*noise:0;
-  if(score+jitter>best){best=score+jitter;chosen=m}
-  if(Date.now()>end&&nodes>=Math.min(5,Math.ceil(width/2)))break;
-  self.postMessage({done:false,move:{from:chosen.from,to:chosen.to,promotion:chosen.promotion||'q'}});
- }
- self.postMessage({done:true,move:{from:chosen.from,to:chosen.to,promotion:chosen.promotion||'q'}});
- }catch(err){self.postMessage({done:true,error:String(err&&err.stack||err)})}
+ let timer=setTimeout(useFallback,3000);
+ try{
+  const game=new Chess();if(input.pgn)game.loadPgn(input.pgn);
+  if(game.isGameOver()){self.postMessage({done:true,move:null});end();return}
+  engine=new Worker('./stockfish-19-lite-single.js');
+  engine.onerror=useFallback;
+  engine.onmessage=event=>{
+   if(finished)return;
+   const line=typeof event.data==='string'?event.data:'';
+   if(line==='uciok'){
+    engine.postMessage('setoption name Threads value 1');
+    engine.postMessage('setoption name MultiPV value 1');
+    engine.postMessage('setoption name Skill Level value '+Math.max(0,Math.min(20,level)));
+    engine.postMessage('setoption name UCI_LimitStrength value true');
+    if(level>=6){const elo=Math.round(1320+(level-6)*1870/14);engine.postMessage('setoption name UCI_Elo value '+elo)}
+    engine.postMessage('isready');
+   }else if(line==='readyok'){
+    engine.postMessage('position fen '+game.fen());
+    const ms=level<=4?280:level<=8?430:level<=12?650:level<=16?900:1400;
+    engine.postMessage('go movetime '+ms);
+   }else if(line.startsWith('bestmove ')){
+    const m=line.match(/^bestmove\s+([a-h][1-8][a-h][1-8][qrbn]?)/);
+    if(!m){useFallback();return}
+    const u=m[1],move={from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'};
+    self.postMessage({done:true,move});end();
+   }
+  };
+  engine.postMessage('uci');
+ }catch(err){useFallback()}
 };

@@ -20,13 +20,13 @@
 <h2>대국을 골라요</h2>
 <div class="panel"><h3>누구와 둘까요?</h3><div class="choices" id="opponents"><button data-opp="ai" class="selected">🤖 컴퓨터랑</button><button data-opp="human">🤝 친구랑</button></div></div>
 <div id="aiSettings" class="panel"><div class="row"><h3>컴퓨터 친구 단계</h3><button id="helpBot" class="round" aria-label="상대 단계 설명">?</button></div>
-<select id="level" aria-label="컴퓨터 단계"></select><p id="botHint"></p>
+<select id="level" aria-label="컴퓨터 단계"></select><p id="botHint"></p><p id="growthHint" class="growth-note"></p>
 <h3>내 말 색깔</h3><div class="choices"><button data-side="w" class="selected">◯ 흰색</button><button data-side="b">● 검은색</button></div></div>
 <button id="start" class="primary wide">♟ 대국 시작</button>
 </section>
 <section id="game" hidden>
 <button id="fullMenu" class="float" hidden>☰ 메뉴</button>
-<div id="gameBar" class="choices toolbar"><button id="fullscreen">⛶ 전체 화면</button><button id="undo">↶ 무르기</button><button id="save">▣ 저장</button><button id="load">▤ 불러오기</button><button id="settings">⚙ 설정</button></div>
+<div id="gameBar" class="choices toolbar"><button id="fullscreen">⛶ 전체 화면</button><button id="restart">🔄 다시하기</button><button id="undo">↶ 무르기</button><button id="save">▣ 저장</button><button id="load">▤ 불러오기</button><button id="settings">⚙ 설정</button></div>
 <div id="topPlayer" class="player top"></div>
 <div id="board" class="board" aria-label="체스판"></div>
 <div id="bottomPlayer" class="player bottom"></div>
@@ -41,11 +41,11 @@
 <p id="feedback" role="status"></p><div class="row"><button id="prevLesson">← 이전</button><button id="nextLesson" class="primary">다음 →</button></div></div>
 </section>
 <dialog id="menu"><div class="row"><h2>대국 메뉴</h2><button data-close="menu">닫기</button></div><div class="menu-grid">
-<button data-action="settings">⚙ 설정 바꾸기</button><button data-action="undo">↶ 한 수 무르기</button><button data-action="save">▣ 대국 저장</button><button data-action="load">▤ 불러오기</button><button id="exitFull">⛶ 전체 화면 종료</button></div><p id="menuTime"></p></dialog>
+<button id="menuRestart">🔄 다시하기</button><button id="homeGame">⌂ 메인 화면으로</button><button data-action="settings">⚙ 설정 바꾸기</button><button data-action="undo">↶ 한 수 무르기</button><button data-action="save">▣ 대국 저장</button><button data-action="load">▤ 불러오기</button><button id="exitFull">⛶ 전체 화면 종료</button></div><p id="menuTime"></p></dialog>
 <dialog id="botDialog"><div class="row"><h2>컴퓨터 친구 소개</h2><button data-close="botDialog">닫기</button></div><p>학년 이름은 재미를 위한 단계 표시예요. 실제 선수 기력을 뜻하지 않아요.</p><div id="botList"></div></dialog>
 <dialog id="saveDialog"><div class="row"><h2>대국 저장</h2><button data-close="saveDialog">닫기</button></div><button id="localSave" class="primary">이 기기에 저장</button><button id="pgnExport">기보 파일 받기</button><p id="saveMsg" role="status"></p><div id="saveList"></div><label>기보 파일 불러오기 <input id="fileLoad" type="file" accept=".pgn,.txt"></label></dialog>
 <dialog id="promotion"><h2>어떤 말로 바꿀까요?</h2><div id="promoteChoices" class="choices"></div></dialog>
-<footer>준혁이의 체스놀이실 · 체스 규칙은 chess.js 사용</footer>
+<footer>준혁이의 체스놀이실 · 체스 규칙 chess.js · Stockfish.js</footer>
 </main>
 <script type="module" src="app.js"></script>
 </body></html>
