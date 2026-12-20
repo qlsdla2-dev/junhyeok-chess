@@ -6,13 +6,14 @@ self.onmessage=e=>{
  function useFallback(){
   if(finished||fallback)return;
   if(engine){engine.terminate();engine=null}
-  try{fallback=new Worker('./ai-fallback.js',{type:'module'});fallback.onmessage=x=>{if(x.data.done){self.postMessage(x.data);end()}else self.postMessage(x.data)};fallback.onerror=()=>{self.postMessage({done:true,error:true});end()};fallback.postMessage(input)}
+  try{fallback=new Worker('./ai-fallback.js?v=kindergarten-easy-5',{type:'module'});fallback.onmessage=x=>{if(x.data.done){self.postMessage(x.data);end()}else self.postMessage(x.data)};fallback.onerror=()=>{self.postMessage({done:true,error:true});end()};fallback.postMessage(input)}
   catch{self.postMessage({done:true,error:true});end()}
  }
  let timer=setTimeout(useFallback,3000);
  try{
   const game=new Chess();if(input.pgn)game.loadPgn(input.pgn);
   if(game.isGameOver()){self.postMessage({done:true,move:null});end();return}
+  if(level<=5){useFallback();return}
   engine=new Worker('./stockfish-19-lite-single.js');
   engine.onerror=useFallback;
   engine.onmessage=event=>{

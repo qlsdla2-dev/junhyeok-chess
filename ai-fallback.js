@@ -41,8 +41,9 @@ function search(c,side,depth,alpha,beta,width,ply=0){
 self.onmessage=e=>{const {pgn,level}=e.data,c=new Chess();try{
  if(pgn)c.loadPgn(pgn);const moves=ordered(c);if(!moves.length){self.postMessage({done:true,move:null});return}
  const lv=Math.max(1,Math.min(20,+level||1));
- if(lv<=2){const pool=moves.filter(m=>!m.captured||values[m.captured]<=values[m.piece]);const set=pool.length?pool:moves;
-  const m=set[Math.floor(Math.random()*Math.min(set.length,lv===1?6:3))];self.postMessage({done:true,move:{from:m.from,to:m.to,promotion:m.promotion||'q'}});return}
+ if(lv===1){const m=moves[Math.floor(Math.random()*moves.length)];self.postMessage({done:true,move:{from:m.from,to:m.to,promotion:m.promotion||'q'}});return}
+ if(lv===2){const pool=moves.filter(m=>!m.captured||values[m.captured]<=values[m.piece]);const set=pool.length?pool:moves;
+  const m=set[Math.floor(Math.random()*Math.min(set.length,12))];self.postMessage({done:true,move:{from:m.from,to:m.to,promotion:m.promotion||'q'}});return}
  const depth=lv<=5?1:lv<=9?2:lv<=14?3:4;
  const width=lv<=5?8:lv<=9?12:lv<=14?18:24;
  const noise=lv<=5?55:lv<=9?18:lv<=14?4:0;

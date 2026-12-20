@@ -8,7 +8,7 @@ const game=new Chess();
 const growthKey='junhyeok-chess-player-level',fixedKey='junhyeok-chess-fixed-level',modeKey='junhyeok-chess-ai-mode';let aiMode=localStorage.getItem(modeKey)==='fixed'?'fixed':'adaptive';
 let soundPosition=null,resultAnnounced=false;let view='home',opponent='ai',side='w',level=getGrowthLevel(aiMode==='adaptive'?growthKey:fixedKey,aiMode==='adaptive'?1:9),active={opponent:'ai',side:'w',level:getGrowthLevel(growthKey,1),aiMode},selected=null,targets=[],worker=null,workerTimer=null,version=0,thinking=false,started=false,elapsed=0,clock=null,lastMove=null,latest=null,growthRecorded=false;
 const names=['유치원',...Array.from({length:6},(_,i)=>'초등 '+(i+1)+'학년'),...Array.from({length:3},(_,i)=>'중학생 '+(i+1)+'학년'),...Array.from({length:3},(_,i)=>'고등학생 '+(i+1)+'학년'),...Array.from({length:4},(_,i)=>'대학생 '+(i+1)+'학년'),'박사','교수','프로 체스 선수'];
-const traits=['자유롭게 말을 골라요.','잡을 수 있는 말을 조금 더 살펴요.','중앙으로 나오는 말을 살펴요.','말의 가치와 위치를 비교해요.','공격과 수비를 함께 살펴요.','한 수의 결과를 더 꼼꼼히 봐요.','중앙과 말의 활동을 살펴요.','상대의 응수를 한 수 더 읽어요.','두 수를 읽고 교환을 비교해요.','상대의 공격을 살펴요.','유력한 후보를 더 넓게 봐요.','말의 안전을 비교해요.','두 수 앞의 변화를 살펴요.','세 수 앞을 읽기 시작해요.','후보 수의 결과를 비교해요.','상대의 응수를 더 넓게 읽어요.','세 수 앞의 후보를 비교해요.','더 많은 후보를 살펴요.','넓은 후보에서 수를 골라요.','현재 가장 넓게 읽는 단계예요.'];
+const traits=['아직은 쉬운 친구예요. 가끔 엉뚱한 수도 둬요.','잡을 수 있는 말을 조금 더 살펴요.','중앙으로 나오는 말을 살펴요.','말의 가치와 위치를 비교해요.','공격과 수비를 함께 살펴요.','한 수의 결과를 더 꼼꼼히 봐요.','중앙과 말의 활동을 살펴요.','상대의 응수를 한 수 더 읽어요.','두 수를 읽고 교환을 비교해요.','상대의 공격을 살펴요.','유력한 후보를 더 넓게 봐요.','말의 안전을 비교해요.','두 수 앞의 변화를 살펴요.','세 수 앞을 읽기 시작해요.','후보 수의 결과를 비교해요.','상대의 응수를 더 넓게 읽어요.','세 수 앞의 후보를 비교해요.','더 많은 후보를 살펴요.','넓은 후보에서 수를 골라요.','현재 가장 넓게 읽는 단계예요.'];
 function show(v){
   if(view==='game'&&clock!==null){elapsed+=Date.now()-clock;clock=null}
   view=v;for(const id of ['home','setup','game','learn'])$(id).hidden=id!==v;
@@ -105,7 +105,7 @@ function maybeAI(){
     render();
   }
   try{
-    worker=new Worker('./ai-worker.js',{type:'module'});
+    worker=new Worker('./ai-worker.js?v=kindergarten-easy-5',{type:'module'});
     worker.onmessage=e=>{if(e.data.move)latest=e.data.move;if(e.data.done)finish(latest)};
     worker.onerror=()=>finish(latest);
     worker.postMessage({pgn:game.pgn(),level:active.level});
