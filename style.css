@@ -61,3 +61,24 @@ footer{font-size:12px;margin-top:26px}.legend{font-size:14px;color:var(--mut)}
 #menuButton{background:#f2e8d5;border-color:#ddc89f;color:#58442a}
 .result-dialog{text-align:center;width:min(90vw,390px);padding:24px;border:2px solid #ddc89f;background:linear-gradient(160deg,#fffdf7,#f7ead2);box-shadow:0 16px 50px #33241455}
 .result-dialog h2{margin:3px 0 8px;color:#4d3722}.result-dialog p{margin:10px 0 18px;font-weight:750;font-size:18px}.result-mark{font-size:42px;line-height:1}.result-dialog .choices{justify-content:center}.result-dialog button{min-width:116px}
+
+#fullActions{display:none}
+.full #fullActions{display:flex;position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:1002;gap:6px;justify-content:center;max-width:calc(100vw - 10px);white-space:nowrap}
+.full #fullActions button{min-height:42px;padding:6px 10px;border:2px solid #e6c98e;border-radius:13px;background:linear-gradient(#fff4ca,#eab34e);color:#52371e;font-weight:850;box-shadow:0 4px 0 #8e5527,0 6px 12px #39241355}
+.full #fullMenu{display:block;position:static;top:auto;right:auto;z-index:auto;float:none;background:linear-gradient(#fff4ca,#eab34e)}
+
+main.full #game{width:min(calc(100vw - 12px),calc(100dvh - 130px),1100px)!important;max-width:none!important}
+/* Match the wooden chess reference and give controls a tactile game-board finish. */
+body{background:repeating-linear-gradient(2deg,#c4a47a 0,#c4a47a 10px,#ba9668 11px,#ba9668 21px);}
+#app.full{background:repeating-linear-gradient(2deg,#c4a47a 0,#c4a47a 10px,#ba9668 11px,#ba9668 21px)}
+#board{border:10px solid #79502f;border-radius:10px;background:#7c552f;box-shadow:inset 0 0 0 2px #e6c58f,inset 0 0 0 6px #5e3b24,0 8px 0 #57351e,0 14px 28px #37231280}
+.square.light{background:repeating-linear-gradient(4deg,#dfbd8c 0,#dfbd8c 9px,#d8b27e 10px,#d8b27e 20px)}
+.square.dark{background:repeating-linear-gradient(176deg,#725033 0,#725033 9px,#68482d 10px,#68482d 20px)}
+.square.light,.square.dark{box-shadow:inset 0 0 0 1px #fff2}
+.coord{color:#f7e4bf;text-shadow:0 1px 2px #3f2919;font-size:clamp(10px,2vw,14px)}
+.player{background:linear-gradient(145deg,#6b482d,#3d2a1d);border:2px solid #d1a45c;color:#fff0d3;box-shadow:inset 0 1px 0 #fff3,0 3px 0 #422b1a}
+.bottom{background:linear-gradient(145deg,#8a5c35,#5c3921);border-color:#e0b76e}
+button:not(.square):not(.point){border:2px solid #c79a53;background:linear-gradient(#fff2c1,#e7ad49);color:#52351d;box-shadow:0 3px 0 #805022;font-weight:800}
+button.selected,button.primary{background:linear-gradient(#efc64f,#d58c32);border-color:#ffe3a2;color:#fff9e8;box-shadow:0 4px 0 #895120,0 0 0 2px #fff2}
+button:not(.square):not(.point):active{transform:translateY(2px);box-shadow:0 1px 0 #805022}
+#app.full #game{width:min(calc(100vw - 14px),calc(100dvh - 130px),1100px)!important;max-width:none!important}

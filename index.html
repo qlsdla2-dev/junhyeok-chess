@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e5ddff"><title>준혁이의 체스놀이실</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=kindergarten-easy-5-20261220">
+<link rel="stylesheet" href="style.css?v=game-ui-10-20261220">
 </head>
 <body>
 <main id="app">
@@ -25,7 +25,7 @@
 <button id="start" class="primary wide">♟ 대국 시작</button>
 </section>
 <section id="game" hidden>
-<button id="fullMenu" class="float" hidden>☰ 메뉴</button>
+<div id="fullActions"><button id="fullMenu" aria-haspopup="dialog">☰ 메뉴</button><button id="fullUndo">↶ 무르기</button><button id="fullExit">⛶ 화면 종료</button><button id="fullBack">↩ 뒤로가기</button></div>
 <div id="gameBar" class="choices toolbar"><button id="fullscreen">⛶ 전체 화면</button><button id="restart">🔄 다시하기</button><button id="menuButton">☰ 메뉴</button><button id="undo">↶ 무르기</button><button id="save">▣ 저장</button><button id="load">▤ 불러오기</button><button id="settings">⚙ 설정</button></div>
 <div id="topPlayer" class="player top"></div>
 <div id="board" class="board" aria-label="체스판"></div>
@@ -47,5 +47,5 @@
 <dialog id="resultDialog" class="result-dialog"><div class="result-mark">🎉</div><h2>대국이 끝났어요!</h2><p id="resultText"></p><div class="choices"><button id="resultAgain" class="primary">🔄 다시 하기</button><button data-close="resultDialog">닫기</button></div></dialog><dialog id="promotion"><h2>어떤 말로 바꿀까요?</h2><div id="promoteChoices" class="choices"></div></dialog>
 <footer>준혁이의 체스놀이실 · 체스 규칙 chess.js · Stockfish.js</footer>
 </main>
-<script type="module" src="app.js?v=kindergarten-easy-5-20261220"></script>
+<script type="module" src="app.js?v=game-ui-10-20261220"></script>
 </body></html>

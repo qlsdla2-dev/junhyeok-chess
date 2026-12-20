@@ -1,6 +1,6 @@
 import {Chess} from './chess-lib.js';
 import {pieceSvg} from './pieces.js?v=game-polish-4-20261220';
-import {playMoveSound} from './sound.js?v=game-polish-4-20261220';
+import {playMoveSound} from './sound.js?v=full-ui-9-20261220';
 import {lessons} from './lessons.js';
 import {getGrowthLevel,setGrowthLevel,growthLabel,recordGrowth} from './growth.js';
 const $=id=>document.getElementById(id);
@@ -130,7 +130,7 @@ $('fullscreen').onclick=()=>{
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)leaveFull()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&$('app').classList.contains('full'))leaveFull()});
-$('fullMenu').onclick=()=>$('menu').showModal();$('menuButton').onclick=()=>$('menu').showModal();$('exitFull').onclick=()=>{$('menu').close();leaveFull()};
+$('fullMenu').onclick=()=>$('menu').showModal();$('menuButton').onclick=()=>$('menu').showModal();$('fullUndo').onclick=()=>$('undo').click();$('fullExit').onclick=()=>$('exitFull').click();$('fullBack').onclick=()=>$('homeGame').click();$('exitFull').onclick=()=>{$('menu').close();leaveFull()};
 $('settings').onclick=()=>{leaveFull();stopWorker();show('setup')};
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{$('menu').close();$(b.dataset.action).click()});
 function getSaves(){try{return JSON.parse(localStorage.getItem('junhyeok-chess-saves')||'[]')}catch(e){return []}}
