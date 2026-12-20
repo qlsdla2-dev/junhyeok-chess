@@ -4,8 +4,8 @@ import {lessons} from './lessons.js';
 import {getGrowthLevel,setGrowthLevel,growthLabel,recordGrowth} from './growth.js';
 const $=id=>document.getElementById(id);
 const game=new Chess();
-const growthKey='junhyeok-chess-growth';
-let soundPosition=null;let view='home',opponent='ai',side='w',level=getGrowthLevel(growthKey),active={opponent:'ai',side:'w',level:getGrowthLevel(growthKey)},selected=null,targets=[],worker=null,workerTimer=null,version=0,thinking=false,started=false,elapsed=0,clock=null,lastMove=null,latest=null,growthRecorded=false;
+const growthKey='junhyeok-chess-player-level',fixedKey='junhyeok-chess-fixed-level',modeKey='junhyeok-chess-ai-mode';let aiMode=localStorage.getItem(modeKey)==='fixed'?'fixed':'adaptive';
+let soundPosition=null;let view='home',opponent='ai',side='w',level=getGrowthLevel(aiMode==='adaptive'?growthKey:fixedKey,aiMode==='adaptive'?1:9),active={opponent:'ai',side:'w',level:getGrowthLevel(growthKey,1),aiMode},selected=null,targets=[],worker=null,workerTimer=null,version=0,thinking=false,started=false,elapsed=0,clock=null,lastMove=null,latest=null,growthRecorded=false;
 const names=['유치원',...Array.from({length:6},(_,i)=>'초등 '+(i+1)+'학년'),...Array.from({length:3},(_,i)=>'중학생 '+(i+1)+'학년'),...Array.from({length:3},(_,i)=>'고등학생 '+(i+1)+'학년'),...Array.from({length:4},(_,i)=>'대학생 '+(i+1)+'학년'),'박사','교수','프로 체스 선수'];
 const traits=['자유롭게 말을 골라요.','잡을 수 있는 말을 조금 더 살펴요.','중앙으로 나오는 말을 살펴요.','말의 가치와 위치를 비교해요.','공격과 수비를 함께 살펴요.','한 수의 결과를 더 꼼꼼히 봐요.','중앙과 말의 활동을 살펴요.','상대의 응수를 한 수 더 읽어요.','두 수를 읽고 교환을 비교해요.','상대의 공격을 살펴요.','유력한 후보를 더 넓게 봐요.','말의 안전을 비교해요.','두 수 앞의 변화를 살펴요.','세 수 앞을 읽기 시작해요.','후보 수의 결과를 비교해요.','상대의 응수를 더 넓게 읽어요.','세 수 앞의 후보를 비교해요.','더 많은 후보를 살펴요.','넓은 후보에서 수를 골라요.','현재 가장 넓게 읽는 단계예요.'];
 function show(v){
@@ -19,12 +19,12 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>show(b.dataset
 function setChoices(){
   document.querySelectorAll('[data-opp]').forEach(b=>b.classList.toggle('selected',b.dataset.opp===opponent));
   document.querySelectorAll('[data-side]').forEach(b=>b.classList.toggle('selected',b.dataset.side===side));
-  $('aiSettings').hidden=opponent==='human';$('botHint').textContent=traits[level-1];$('growthHint').textContent='함께 성장 · 현재 '+level+'단계 '+growthLabel(level);
+  $('aiSettings').hidden=opponent==='human';document.querySelectorAll('[data-ai-mode]').forEach(b=>{b.classList.toggle('selected',b.dataset.aiMode===aiMode);b.setAttribute('aria-pressed',String(b.dataset.aiMode===aiMode))});$('levelSetting').hidden=aiMode==='adaptive';$('botHint').textContent=traits[level-1];$('growthHint').textContent=aiMode==='adaptive'?'AI 모드 · '+level+'단계 '+growthLabel(level)+' · 이기면 +1, 지면 −1':'수준 선택 · '+level+'단계 '+growthLabel(level)+'로 고정';
 }
-document.querySelectorAll('[data-opp]').forEach(b=>b.onclick=()=>{opponent=b.dataset.opp;setChoices()});
+document.querySelectorAll('[data-opp]').forEach(b=>b.onclick=()=>{opponent=b.dataset.opp;setChoices()});document.querySelectorAll('[data-ai-mode]').forEach(b=>b.onclick=()=>{aiMode=b.dataset.aiMode;try{localStorage.setItem(modeKey,aiMode)}catch(e){};level=getGrowthLevel(aiMode==='adaptive'?growthKey:fixedKey,aiMode==='adaptive'?1:9);$('level').value=level;setChoices()});
 document.querySelectorAll('[data-side]').forEach(b=>b.onclick=()=>{side=b.dataset.side;setChoices()});
 names.forEach((n,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=(i+1)+'단계 · '+n;$('level').append(o)});
-$('level').onchange=()=>{level=setGrowthLevel(growthKey,+$('level').value);setChoices()};
+$('level').onchange=()=>{level=setGrowthLevel(fixedKey,+$('level').value,9);setChoices()};
 names.forEach((n,i)=>{const row=document.createElement('div');row.className='bot-row';const b=document.createElement('b'),p=document.createElement('p');b.textContent=(i+1)+'단계 · '+n;p.textContent=traits[i];row.append(b,p);$('botList').append(row)});
 $('level').value=level;$('helpBot').onclick=()=>$('botDialog').showModal();setChoices();
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
@@ -33,7 +33,7 @@ function duration(){return elapsed+(clock===null?0:Date.now()-clock)}
 function timeText(){const s=Math.floor(duration()/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 setInterval(()=>{$('time').textContent='대국 시간 '+timeText();$('menuTime').textContent='대국 시간 '+timeText()},250);
 function resetGame(){
-  stopWorker();game.reset();level=getGrowthLevel(growthKey);$('level').value=level;setChoices();active={opponent,side:opponent==='human'?'w':side,level};selected=null;targets=[];lastMove=null;elapsed=0;clock=null;growthRecorded=false;started=true;show('game');render();maybeAI();
+  stopWorker();game.reset();level=getGrowthLevel(aiMode==='adaptive'?growthKey:fixedKey,aiMode==='adaptive'?1:9);$('level').value=level;setChoices();active={opponent,side:opponent==='human'?'w':side,level,aiMode};selected=null;targets=[];lastMove=null;elapsed=0;clock=null;growthRecorded=false;started=true;show('game');render();maybeAI();
 }
 $('start').onclick=resetGame;
 function humanTurn(){return active.opponent==='human'||game.turn()===active.side}
@@ -63,14 +63,13 @@ function render(){
   const position=game.fen().split(" ")[0];if(soundPosition!==null&&position!==soundPosition)playMoveSound();soundPosition=position;
   const bottom=active.opponent==='human'?'w':active.side,top=bottom==='w'?'b':'w';
   drawBoard($('board'),game,bottom,onSquare,selected,targets,lastMove);
-  playerLine('topPlayer',top,active.opponent==='human'?'상대 (2P)':'컴퓨터');
+  playerLine('topPlayer',top,active.opponent==='human'?'상대 (2P)':'AI · '+active.level+'단계 '+growthLabel(active.level));
   playerLine('bottomPlayer',bottom,active.opponent==='human'?'플레이어 (1P)':'플레이어');
   let s=game.isCheckmate()?'체크메이트 · '+(game.turn()==='w'?'검은색':'흰색')+' 승리':game.isDraw()?'무승부':thinking?'컴퓨터가 생각 중…':game.isCheck()?'체크! 킹을 지켜요':(game.turn()==='w'?'흰색':'검은색')+' 차례';
   if(active.opponent==='ai'&&!growthRecorded&&game.isGameOver()){
     growthRecorded=true;
     if(game.isCheckmate()){
-      const aiWon=game.turn()===active.side,result=recordGrowth(growthKey,aiWon);level=result.next;$('level').value=level;setChoices();
-      s+=' · 다음 AI 단계 '+level+' '+growthLabel(level);
+      const aiWon=game.turn()===active.side;if(active.aiMode==='adaptive'){const result=recordGrowth(growthKey,aiWon,1);level=result.next;$('level').value=level;setChoices();s+=' · 다음 AI 단계 '+level+' '+growthLabel(level)}else s+=' · '+active.level+'단계 유지';
     }else s+=' · 비겼어요. AI 단계 유지';
   }
   $('gameStatus').textContent=s;$('undo').disabled=game.history().length===0;
@@ -140,7 +139,7 @@ function openSaves(mode){
 $('save').onclick=()=>openSaves('save');$('load').onclick=$('homeLoad').onclick=()=>openSaves('load');
 function loadRecord(s){
   const test=new Chess();test.loadPgn(s.pgn);stopWorker();game.loadPgn(s.pgn);
-  active={opponent:s.opponent==='human'?'human':'ai',side:s.side==='b'?'b':'w',level:Math.min(20,Math.max(1,+s.level||1))};
+  active={opponent:s.opponent==='human'?'human':'ai',side:s.side==='b'?'b':'w',level:Math.min(20,Math.max(1,+s.level||1)),aiMode:s.aiMode==='fixed'?'fixed':'adaptive'};
   opponent=active.opponent;side=active.side;level=active.level;$('level').value=level;setChoices();
   elapsed=+s.elapsed||0;clock=null;started=true;growthRecorded=game.isGameOver();selected=null;targets=[];lastMove=null;
   $('saveDialog').close();leaveFull();show('game');render();maybeAI();
