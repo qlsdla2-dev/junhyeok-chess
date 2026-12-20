@@ -1,11 +1,12 @@
 import {Chess} from './chess-lib.js';
-import {pieceSvg} from './pieces.js';
+import {pieceSvg} from './pieces.js?v=game-polish-4-20261220';
+import {playMoveSound} from './sound.js?v=game-polish-4-20261220';
 import {lessons} from './lessons.js';
 import {getGrowthLevel,setGrowthLevel,growthLabel,recordGrowth} from './growth.js';
 const $=id=>document.getElementById(id);
 const game=new Chess();
 const growthKey='junhyeok-chess-player-level',fixedKey='junhyeok-chess-fixed-level',modeKey='junhyeok-chess-ai-mode';let aiMode=localStorage.getItem(modeKey)==='fixed'?'fixed':'adaptive';
-let soundPosition=null;let view='home',opponent='ai',side='w',level=getGrowthLevel(aiMode==='adaptive'?growthKey:fixedKey,aiMode==='adaptive'?1:9),active={opponent:'ai',side:'w',level:getGrowthLevel(growthKey,1),aiMode},selected=null,targets=[],worker=null,workerTimer=null,version=0,thinking=false,started=false,elapsed=0,clock=null,lastMove=null,latest=null,growthRecorded=false;
+let soundPosition=null,resultAnnounced=false;let view='home',opponent='ai',side='w',level=getGrowthLevel(aiMode==='adaptive'?growthKey:fixedKey,aiMode==='adaptive'?1:9),active={opponent:'ai',side:'w',level:getGrowthLevel(growthKey,1),aiMode},selected=null,targets=[],worker=null,workerTimer=null,version=0,thinking=false,started=false,elapsed=0,clock=null,lastMove=null,latest=null,growthRecorded=false;
 const names=['유치원',...Array.from({length:6},(_,i)=>'초등 '+(i+1)+'학년'),...Array.from({length:3},(_,i)=>'중학생 '+(i+1)+'학년'),...Array.from({length:3},(_,i)=>'고등학생 '+(i+1)+'학년'),...Array.from({length:4},(_,i)=>'대학생 '+(i+1)+'학년'),'박사','교수','프로 체스 선수'];
 const traits=['자유롭게 말을 골라요.','잡을 수 있는 말을 조금 더 살펴요.','중앙으로 나오는 말을 살펴요.','말의 가치와 위치를 비교해요.','공격과 수비를 함께 살펴요.','한 수의 결과를 더 꼼꼼히 봐요.','중앙과 말의 활동을 살펴요.','상대의 응수를 한 수 더 읽어요.','두 수를 읽고 교환을 비교해요.','상대의 공격을 살펴요.','유력한 후보를 더 넓게 봐요.','말의 안전을 비교해요.','두 수 앞의 변화를 살펴요.','세 수 앞을 읽기 시작해요.','후보 수의 결과를 비교해요.','상대의 응수를 더 넓게 읽어요.','세 수 앞의 후보를 비교해요.','더 많은 후보를 살펴요.','넓은 후보에서 수를 골라요.','현재 가장 넓게 읽는 단계예요.'];
 function show(v){
@@ -33,7 +34,7 @@ function duration(){return elapsed+(clock===null?0:Date.now()-clock)}
 function timeText(){const s=Math.floor(duration()/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 setInterval(()=>{$('time').textContent='대국 시간 '+timeText();$('menuTime').textContent='대국 시간 '+timeText()},250);
 function resetGame(){
-  stopWorker();game.reset();level=getGrowthLevel(aiMode==='adaptive'?growthKey:fixedKey,aiMode==='adaptive'?1:9);$('level').value=level;setChoices();active={opponent,side:opponent==='human'?'w':side,level,aiMode};selected=null;targets=[];lastMove=null;elapsed=0;clock=null;growthRecorded=false;started=true;show('game');render();maybeAI();
+  stopWorker();resultAnnounced=false;game.reset();level=getGrowthLevel(aiMode==='adaptive'?growthKey:fixedKey,aiMode==='adaptive'?1:9);$('level').value=level;setChoices();active={opponent,side:opponent==='human'?'w':side,level,aiMode};selected=null;targets=[];lastMove=null;elapsed=0;clock=null;growthRecorded=false;started=true;show('game');render();maybeAI();
 }
 $('start').onclick=resetGame;
 function humanTurn(){return active.opponent==='human'||game.turn()===active.side}
@@ -72,7 +73,7 @@ function render(){
       const aiWon=game.turn()===active.side;if(active.aiMode==='adaptive'){const result=recordGrowth(growthKey,aiWon,1);level=result.next;$('level').value=level;setChoices();s+=' · 다음 AI 단계 '+level+' '+growthLabel(level)}else s+=' · '+active.level+'단계 유지';
     }else s+=' · 비겼어요. AI 단계 유지';
   }
-  $('gameStatus').textContent=s;$('undo').disabled=game.history().length===0;
+  $('gameStatus').textContent=s;if(game.isGameOver()&&!resultAnnounced){resultAnnounced=true;$('resultText').textContent=s;$('resultDialog').showModal()}$('undo').disabled=game.history().length===0;
   $('moveList').textContent=game.pgn().replace(/\[[^\]]*\]/g,'').trim()||'아직 둔 수가 없어요.';
   if(game.isGameOver()&&clock!==null){elapsed+=Date.now()-clock;clock=null}
 }
@@ -129,7 +130,7 @@ $('fullscreen').onclick=()=>{
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)leaveFull()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&$('app').classList.contains('full'))leaveFull()});
-$('fullMenu').onclick=()=>$('menu').showModal();$('exitFull').onclick=()=>{$('menu').close();leaveFull()};
+$('fullMenu').onclick=()=>$('menu').showModal();$('menuButton').onclick=()=>$('menu').showModal();$('exitFull').onclick=()=>{$('menu').close();leaveFull()};
 $('settings').onclick=()=>{leaveFull();stopWorker();show('setup')};
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{$('menu').close();$(b.dataset.action).click()});
 function getSaves(){try{return JSON.parse(localStorage.getItem('junhyeok-chess-saves')||'[]')}catch(e){return []}}
@@ -228,6 +229,5 @@ loadLesson();
 
 function toHome(){if(started&&!game.isGameOver()&&!confirm("대국이 끝나지 않았어요. 대국을 종료하고 메인 화면으로 갈까요?"))return;document.getElementById("menu").close();stopWorker();leaveFull();show("home")}
 function restartMatch(){if(!game.isGameOver()&&started&&!confirm("진행 중인 대국을 다시 시작할까요?"))return;document.getElementById("menu").close();resetGame()}
-document.getElementById("homeGame").onclick=toHome;document.getElementById("restart").onclick=document.getElementById("menuRestart").onclick=restartMatch;
+document.getElementById("homeGame").onclick=toHome;document.getElementById("restart").onclick=document.getElementById("menuRestart").onclick=restartMatch;document.getElementById("resultAgain").onclick=()=>{document.getElementById("resultDialog").close();restartMatch()};
 
-let moveSoundContext=null;function playMoveSound(){try{if(!moveSoundContext)moveSoundContext=new(window.AudioContext||window.webkitAudioContext)();const c=moveSoundContext,o=c.createOscillator(),g=c.createGain();o.type="sine";o.frequency.value=480;g.gain.setValueAtTime(.045,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.075);o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.08)}catch(e){}}document.getElementById("board").addEventListener("pointerdown",()=>{try{if(!moveSoundContext)moveSoundContext=new(window.AudioContext||window.webkitAudioContext)();if(moveSoundContext.state==="suspended")moveSoundContext.resume()}catch(e){}});
